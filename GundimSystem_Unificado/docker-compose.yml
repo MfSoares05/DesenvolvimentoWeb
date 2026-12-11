@@ -1,0 +1,36 @@
+name: gundimsystem
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: locadora_db
+      TZ: America/Sao_Paulo
+    volumes:
+      - dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p123456"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASS: "123456"
+      DB_NAME: locadora_db
+      API_PREFIX: /api
+      CORS_ALLOWED_ORIGINS: "http://localhost:8081,http://127.0.0.1:8081"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dados:
